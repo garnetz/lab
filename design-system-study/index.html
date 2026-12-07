@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>A design system study: tokens to a car screen</title>
+<meta name="description" content="An unofficial study of how a car brand's design system is built: semantic tokens, components, and one screen, rebuilt from scratch." />
+<style>
+  /* Page follows design-rules/SKILL.md. The screen below uses its own tokens (.car). */
+  :root { color-scheme: dark; --bg:#000; --surface:#1a1a1a; --ink:rgb(255 255 255/.9); --muted:rgb(255 255 255/.6); --accent:#f1441d;
+    --margin:40px; --gap:40px; --h3:48px; --space-l:120px; --space-m:80px; --space-s:40px; }
+  @media (max-width:1199.98px){:root{--margin:24px;--gap:24px;--h3:40px;--space-l:96px;--space-m:64px}}
+  @media (max-width:809.98px){:root{--margin:16px;--gap:16px;--h3:32px;--space-l:64px;--space-m:48px;--space-s:24px}}
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--bg);color:var(--ink);font:200 16px/1.4 ui-sans-serif,system-ui,sans-serif;padding-bottom:var(--space-l)}
+  .page{max-width:1440px;margin-inline:auto;padding:var(--space-m) var(--margin) 0;display:grid;gap:var(--space-l)}
+  .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-s) var(--gap)}
+  .muted{color:var(--muted)} .label{font-weight:400;line-height:1.2}
+  .h3{font-size:var(--h3);font-weight:400;line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+  p{text-wrap:pretty} a{color:inherit;text-underline-offset:3px;text-decoration-color:rgb(255 255 255/.3)} a:hover{text-decoration-color:currentColor}
+  button{font:inherit;color:inherit} code{font:200 16px/1.5 ui-monospace,Menlo,monospace}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .head{grid-column:1;display:grid;gap:8px;align-content:start} .body{grid-column:2/-1;display:grid;gap:var(--space-s);align-content:start}
+  .intro .body{grid-column:2/span 2;gap:16px} .back{text-decoration:none;display:inline-flex;align-items:center;min-height:44px;grid-column:1;align-self:start}
+  @media (max-width:1199.98px){.intro .body{grid-column:2/-1}}
+  @media (max-width:809.98px){.head,.body,.intro .body,.back{grid-column:1/-1}}
+  .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-s) var(--gap);padding:0}
+  .three li{list-style:none;display:grid;gap:8px;align-content:start}
+  @media (max-width:809.98px){.three{grid-template-columns:1fr}}
+  .ctl{display:flex;flex-wrap:wrap;gap:8px}
+  .ctl button{min-height:44px;padding:8px 16px;border:1px solid var(--surface);border-radius:4px;background:none;cursor:pointer;transition:border-color .2s}
+  .ctl button:hover{border-color:var(--muted)} .ctl button[aria-pressed=true]{border-color:var(--ink)}
+
+  /* ── The study's own design system ── */
+  .car{
+    --space-1:4px;--space-2:8px;--space-3:16px;--space-4:24px;--space-5:40px;--radius:12px;
+    --bg:#0e1013;--surface:#181b20;--surface-2:#22262d;--ink:#f2f4f7;--ink-2:#9aa3af;--accent:#7ee0c3;--accent-ink:#06231a;--warn:#ffb454;
+    font:400 16px/1.3 ui-sans-serif,system-ui,sans-serif;background:var(--bg);color:var(--ink);border-radius:var(--radius);padding:var(--space-4);
+    display:grid;grid-template-columns:1.1fr 1fr;gap:var(--space-4);transition:background .4s,color .4s;
+  }
+  .car[data-theme=day]{--bg:#e9ecef;--surface:#fff;--surface-2:#dde1e6;--ink:#14171a;--ink-2:#5b6470;--accent:#0b6b52;--accent-ink:#fff;--warn:#a85a00}
+  @media (max-width:809.98px){.car{grid-template-columns:1fr;padding:var(--space-3)}}
+  .car *{transition:background .4s,color .4s,border-color .4s}
+  .car .card{background:var(--surface);border-radius:var(--radius);padding:var(--space-4);display:grid;gap:var(--space-3);align-content:start}
+  .car .tag{justify-self:start;font-size:14px;padding:var(--space-1) var(--space-2);border-radius:99px;background:var(--surface-2);color:var(--ink-2)}
+  .car .tag[data-s=on]{background:var(--accent);color:var(--accent-ink)}
+  .car .big{font-size:64px;font-weight:300;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+  .car .big small{font-size:24px;color:var(--ink-2);margin-left:var(--space-2)}
+  .car .meter{height:16px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+  .car .meter i{display:block;height:100%;width:var(--v);background:var(--accent);border-radius:99px;transition:width .8s cubic-bezier(.22,1,.36,1),background .4s}
+  .car .row{display:flex;justify-content:space-between;gap:var(--space-3);padding-top:var(--space-3);border-top:1px solid var(--surface-2)}
+  .car .row span:first-child{color:var(--ink-2)} .car .row b{font-weight:400;font-variant-numeric:tabular-nums}
+  .car .btn{min-height:56px;border:0;border-radius:var(--radius);background:var(--accent);color:var(--accent-ink);font-weight:500;font-size:18px;cursor:pointer}
+  .car .btn[data-v=ghost]{background:var(--surface-2);color:var(--ink)}
+  .car .btn:hover{filter:brightness(1.08)} .car .btn:disabled{opacity:.4;cursor:default;filter:none}
+  .car .btn:focus-visible{outline-color:var(--ink)}
+  .car .line{stroke:var(--ink-2)} .car svg .body{fill:var(--surface-2)} .car svg .glow{fill:var(--accent);opacity:var(--g,0);transition:opacity .6s}
+  .car .note{color:var(--warn)}
+  .car .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-1);background:var(--surface-2);padding:var(--space-1);border-radius:var(--radius)}
+  .car .seg button{min-height:48px;border:0;border-radius:calc(var(--radius) - 4px);background:none;cursor:pointer}
+  .car .seg button[aria-pressed=true]{background:var(--surface);}
+  .swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .sw{height:56px;border-radius:4px;display:flex;align-items:end;padding:8px;outline:1px solid rgb(128 128 128/.3);outline-offset:-1px}
+</style>
+</head>
+<body>
+<main class="page">
+  <section class="grid4 intro">
+    <a class="back" href="https://arnetz.design/lab">← Lab</a>
+    <div class="body">
+      <h1 class="h3">A design system study: tokens to a car screen</h1>
+      <p class="muted">An unofficial study, not affiliated with Porsche. I read how the Porsche Design System is built and rebuilt the ideas from scratch: a few tokens, a few components, one screen. I didn't use its package, because its assets licence only allows Porsche's own products.</p>
+    </div>
+  </section>
+
+  <section class="grid4">
+    <div class="head"><h2 class="label">The screen</h2><p class="muted">A charging screen. All numbers are sample data.</p></div>
+    <div class="body">
+      <div class="ctl" role="group" aria-label="Theme and state">
+        <button data-theme="night" aria-pressed="true">Night</button><button data-theme="day" aria-pressed="false">Day</button>
+        <span style="width:16px"></span>
+        <button data-state="plug" aria-pressed="false">Plugged in</button><button data-state="charge" aria-pressed="true">Charging</button><button data-state="done" aria-pressed="false">Done</button>
+      </div>
+
+      <div class="car" id="car" data-theme="night">
+        <div class="card">
+          <span class="tag" id="tag" data-s="on">Charging</span>
+          <div class="big"><span id="pct">62</span><small>%</small></div>
+          <div class="meter" role="meter" aria-label="Battery" aria-valuemin="0" aria-valuemax="100" id="m"><i id="mi" style="--v:62%"></i></div>
+          <svg viewBox="0 0 320 110" role="img" aria-label="Side view of a car, glowing while it charges">
+            <path class="body" d="M14 80 Q18 52 62 46 L110 24 Q124 18 150 18 L200 18 Q228 20 246 40 L286 48 Q308 54 306 80 Z"/>
+            <path class="glow" d="M14 80 Q18 52 62 46 L110 24 Q124 18 150 18 L200 18 Q228 20 246 40 L286 48 Q308 54 306 80 Z"/>
+            <circle cx="82" cy="82" r="16" class="body" stroke="var(--ink-2)" stroke-width="3"/><circle cx="244" cy="82" r="16" class="body" stroke="var(--ink-2)" stroke-width="3"/>
+          </svg>
+        </div>
+        <div class="card">
+          <div class="row" style="border:0;padding:0"><span>Range</span><b id="range">310 km</b></div>
+          <div class="row"><span>Power</span><b id="kw">142 kW</b></div>
+          <div class="row"><span>Full at</span><b id="eta">21:05</b></div>
+          <p class="note" id="note" aria-live="polite"></p>
+          <div class="seg" role="group" aria-label="Charge limit">
+            <button aria-pressed="false" data-l="60">60%</button><button aria-pressed="false" data-l="80">80%</button><button aria-pressed="true" data-l="100">100%</button>
+          </div>
+          <button class="btn" id="go">Stop charging</button>
+          <button class="btn" data-v="ghost" id="more">Schedule for tonight</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid4">
+    <div class="head"><h2 class="label">The tokens</h2><p class="muted">Components only use these names. The switch above changes the values, nothing else.</p></div>
+    <div class="body"><div class="swatches" id="sw"></div></div>
+  </section>
+
+  <section class="grid4">
+    <div class="head"><h2 class="label">What I kept</h2></div>
+    <div class="body"><ul class="three">
+      <li><span class="label">Semantic names</span><p class="muted">Components ask for <code>--surface</code> or <code>--accent</code>, never a hex.</p></li>
+      <li><span class="label">One theme switch</span><p class="muted">Day and night are two sets of the same names. Nothing else knows.</p></li>
+      <li><span class="label">States once</span><p class="muted">Rest, hover, focus and disabled are defined on the component, not on the screen.</p></li>
+      <li><span class="label">One scale</span><p class="muted">Space is 4, 8, 16, 24, 40. Nothing in between.</p></li>
+      <li><span class="label">Calm motion</span><p class="muted">Colour fades in 0.4 seconds. The meter eases out. Both respect reduced motion.</p></li>
+      <li><span class="label">Large targets</span><p class="muted">Buttons are 48 to 56px tall, because it's used with one hand while driving.</p></li>
+    </ul></div>
+  </section>
+
+  <section class="grid4">
+    <div class="head"><h2 class="label">Licence</h2></div>
+    <div class="body"><p class="muted">The Porsche Design System's code is Apache 2.0, but its fonts, icons and crest are under a separate assets licence for Porsche's own products. This study uses none of them and looks different on purpose. <a href="https://github.com/garnetz/lab/tree/main/design-system-study">Source ↗</a> · Made with Claude.</p></div>
+  </section>
+</main>
+<script>
+const $=id=>document.getElementById(id), car=$('car');
+const S={charge:{pct:62,tag:'Charging',on:1,kw:'142 kW',g:1,btn:'Stop charging'},
+  plug:{pct:62,tag:'Plugged in',on:0,kw:'0 kW',g:0,btn:'Start charging'},
+  done:{pct:100,tag:'Full',on:0,kw:'0 kW',g:0,btn:'Unplug to leave'}};
+let st='charge', limit=100;
+function render(){
+  const s=S[st], pct=Math.min(s.pct,st==='done'?limit:100);
+  const shown = st==='done'?limit:s.pct;
+  $('pct').textContent=shown; $('mi').style.setProperty('--v',shown+'%'); $('m').setAttribute('aria-valuenow',shown);
+  $('tag').textContent=s.tag; $('tag').dataset.s=s.on?'on':'off';
+  $('kw').textContent=s.kw; $('range').textContent=Math.round(shown*5)+' km';
+  const mins = st==='charge'?Math.round((limit-62)*1.1):0;
+  $('eta').textContent = st==='charge'? (()=>{const d=new Date(Date.UTC(2026,0,1,19,50)+mins*6e4);return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')})() : '—';
+  $('note').textContent = st==='charge'&&limit===100 ? 'Charging past 80% is slower. 100% adds about 25 minutes.' : '';
+  $('go').textContent=s.btn; $('go').disabled = st==='done';
+  car.querySelector('svg').style.setProperty('--g',s.g?0.55:0);
+  document.querySelectorAll('[data-state]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.state===st));
+  document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===limit));
+}
+document.querySelectorAll('[data-state]').forEach(b=>b.onclick=()=>{st=b.dataset.state;render()});
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{limit=+b.dataset.l;render()});
+document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{car.dataset.theme=b.dataset.theme;
+  document.querySelectorAll('[data-theme]').forEach(x=>x.setAttribute('aria-pressed',x===b));paint()});
+$('go').onclick=()=>{st=st==='charge'?'plug':'charge';render()};
+$('more').onclick=e=>{e.target.textContent=e.target.textContent.startsWith('Sched')?'Scheduled: starts 23:00':'Schedule for tonight'};
+function paint(){const cs=getComputedStyle(car);
+  $('sw').innerHTML=['--bg','--surface','--surface-2','--ink','--ink-2','--accent','--warn'].map(n=>{const v=cs.getPropertyValue(n).trim();
+   return `<div class="sw" style="background:${v}"><code style="font-size:14px;color:${['--bg','--surface','--surface-2'].includes(n)?'#fff':'#000'}">${n}</code></div>`}).join('')}
+render();paint();
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){const s=document.createElement('style');s.textContent='.car *{transition:none!important}';document.head.append(s)}
+</script>
+</body>
+</html>
