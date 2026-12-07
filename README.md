@@ -19,6 +19,7 @@ Each folder is one experiment you can run on its own. The write-ups live at [arn
 | [Ask the map](ask-the-map) | Ask for a walk in plain words and get real marked trails on a contour map, with what the map measured kept apart from Claude's guesses. |
 | [Trail card](trail-card) | A trail view for no signal, cold hands and low battery: four glanceable cards, packed for offline, with lessons from designing for cars. |
 | [Playlist from a photo](playlist-from-a-photo) | Claude reads a photo's light and mood and picks ten songs that sound the way it looks, with previews to play. |
+| [Design system study](design-system-study) | An unofficial study of how a car brand's design system is built, rebuilt from scratch: tokens, components and a charging screen with a day and night switch. |
 
 ## Licence
 
